@@ -19,6 +19,13 @@ const (
 	LevelFatal = zapcore.FatalLevel //  5  致命（谨慎使用）
 )
 
+type myError interface {
+	error
+	MarshalError() error
+	WithContinueError() myError
+	SetHttpError(httpCode int, httpMessage string) myError
+	AddErrorTrace(trace string) myError
+}
 type Error struct {
 	HttpCode    int    `json:"http_code"`
 	HttpMessage string `json:"http_message"`
@@ -62,11 +69,11 @@ func UnMarshalError(err error) error {
 	}
 	return err2
 }
-func (e *Error) WithContinueError() *Error {
+func (e *Error) WithContinueError() myError {
 	e.IsNeedInterrupt = false
 	return e
 }
-func MakeError(statueCode ErrorStatue, err error, logLevel zapcore.Level) *Error {
+func MakeError(statueCode ErrorStatue, err error, logLevel zapcore.Level) myError {
 	newStruct := &Error{
 		StatusCode:      int(statueCode),
 		LogMessage:      fmt.Sprintf("-> %s", err.Error()),
@@ -75,12 +82,12 @@ func MakeError(statueCode ErrorStatue, err error, logLevel zapcore.Level) *Error
 	}
 	return newStruct
 }
-func (e *Error) SetHttpError(httpCode int, httpMessage string) *Error {
+func (e *Error) SetHttpError(httpCode int, httpMessage string) myError {
 	e.HttpCode = httpCode
 	e.HttpMessage = httpMessage
 	return e
 }
-func MakeKafkaError(statueCode ErrorStatue, err error, logLevel zapcore.Level) *Error {
+func MakeKafkaError(statueCode ErrorStatue, err error, logLevel zapcore.Level) myError {
 	return &Error{
 		StatusCode:      int(statueCode),
 		LogMessage:      fmt.Sprintf("-> %s", err.Error()),
@@ -103,7 +110,7 @@ func TranslateError(err error) *Error {
 	if !ok {
 		return MakeError(CodeInternalError, fmt.Errorf("%s%w", `Type Assertion To "*newerror.Error" Error`, err), LevelError).
 			SetHttpError(http.StatusInternalServerError, "Type Assertion Error").
-			AddErrorTrace("error:TranslateError")
+			AddErrorTrace("error:TranslateError").(*Error)
 	}
 	return err2
 }
@@ -121,14 +128,14 @@ func WhetherInterrupt(err error, finalErr *error) bool {
 	}
 	return false
 }
-func (e *Error) AddErrorTrace(trace string) *Error {
+func (e *Error) AddErrorTrace(trace string) myError {
 	if e == nil {
 		return nil
 	}
 	e.LogMessage = trace + " / " + e.LogMessage
 	return e
 }
-func IsContextError(err error) (bool, *Error) {
+func IsContextError(err error) (bool, myError) {
 	if errors.Is(err, context.DeadlineExceeded) {
 		return true, MakeError(CodeNetworkTimeout, err, LevelWarn).SetHttpError(http.StatusGatewayTimeout, "Time Out")
 	}

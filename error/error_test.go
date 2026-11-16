@@ -13,10 +13,21 @@ var (
 	benchmarkStr    string
 )
 
+func TestTranslateError(t *testing.T) {
+	//var err error = MakeError(CodeInternalError, errors.New("An Error"), LevelInfo)
+	var err error = nil
+	err = TranslateError(err).AddErrorTrace("A Trace")
+	if err == nil {
+		t.Log("success")
+	} else {
+		t.Error("fail")
+	}
+}
+
 // ========== 基础构造 ==========
 
 // 构造一个带 4 层 trace 的错误
-func newBenchError() *Error {
+func newBenchError() myError {
 	return MakeError(CodeInternalError, errors.New("A Error"), LevelInfo).
 		AddErrorTrace("trace 1").
 		AddErrorTrace("trace 2").
