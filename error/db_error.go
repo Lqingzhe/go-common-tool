@@ -20,6 +20,9 @@ func IsMysqlError(result *gorm.DB) error {
 			return MakeError(CodeResourceDuplicate, fmt.Errorf(`The Key Already Set, Should Use "Update"`), LevelWarn).
 				SetHttpError(http.StatusConflict, "The Key Already Exist")
 		}
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil
+		}
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok && mysqlErr.Number == 1062 {
 			return MakeError(CodeResourceDuplicate, fmt.Errorf(`The Key Already Set, Should Use "Update"`), LevelWarn).
 				SetHttpError(http.StatusConflict, "The Key Already Exist")
@@ -38,6 +41,9 @@ func IsPostgresqlError(result *gorm.DB) error {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
 			return MakeError(CodeResourceDuplicate, fmt.Errorf(`The Key Already Set, Should Use "Update"`), LevelWarn).
 				SetHttpError(http.StatusConflict, "The Key Already Exist")
+		}
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil
 		}
 		if postgresqlErr, ok := err.(*pgconn.PgError); ok && postgresqlErr.Code == "23505" {
 			return MakeError(CodeResourceDuplicate, fmt.Errorf(`The Key Already Set, Should Use "Update"`), LevelWarn).
