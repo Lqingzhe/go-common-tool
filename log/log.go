@@ -49,7 +49,7 @@ func (i Logger) AddHttpCode(httpStatue int) Logger {
 	return i
 }
 func (i Logger) AddOperation(operation string) Logger {
-	i.logger = i.logger.With(zap.String("operation", operation))
+	i.message = operation
 	return i
 }
 func (i Logger) AddUserID(userID int64) Logger {
