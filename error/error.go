@@ -70,6 +70,9 @@ func UnMarshalError(err error) error {
 	return err2
 }
 func (e *Error) WithContinueError() myError {
+	if e == nil {
+		return nil
+	}
 	e.IsNeedInterrupt = false
 	return e
 }
