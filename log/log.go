@@ -4,8 +4,6 @@ import (
 	"log"
 	"time"
 
-	newerror "github.com/Lqingzhe/go-common-tool/error"
-
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
@@ -40,7 +38,7 @@ func (i Logger) AddTraceID(traceID string) Logger {
 	i.logger = i.logger.With(zap.String("trace_id", traceID))
 	return i
 } //在每个handler开头调用
-func (i Logger) AddError[t int | newerror.ErrorStatue](err error, statueCode t) Logger {
+func (i Logger) AddError[t ~int](err error, statueCode t) Logger {
 	i.logger = i.logger.With(zap.Int("status_code", int(statueCode)), zap.Error(err))
 	return i
 } //用来在发生错误时添加错误，在AddInfo前调用
@@ -60,7 +58,7 @@ func (i Logger) AddIp(ip string) Logger {
 	i.logger = i.logger.With(zap.String("ip", ip))
 	return i
 }
-func (i Logger) AddLevel[t int8 | zapcore.Level](level t) Logger {
+func (i Logger) AddLevel[t ~int8](level t) Logger {
 	i.level = zapcore.Level(level)
 	return i
 }
