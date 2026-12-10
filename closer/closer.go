@@ -16,8 +16,8 @@ func NewManager() *Manager {
 		wg: sync.WaitGroup{},
 	}
 }
-func (i *Manager) Wait() {
-	<-i.ch
+func (i *Manager) Wait() <-chan struct{} {
+	return i.ch
 }
 func (i *Manager) Add() {
 	i.wg.Add(1)
