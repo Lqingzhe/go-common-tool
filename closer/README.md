@@ -57,7 +57,7 @@ defer closer.Done()
 阻塞当前 goroutine，直到收到退出信号。
 
 ```go
-closer.Wait()
+<-closer.Wait()
 ```
 
 ### Close
@@ -123,7 +123,7 @@ func Service(ctx context.Context, Closer *closer.Manager, input int) {
    defer cancel()
 
    go serviceTask(ctx)
-   Closer.Wait()
+   <-Closer.Wait()
 }
 
 func serviceTask(ctx context.Context) {
@@ -179,7 +179,7 @@ main 启动
 1. **A 类任务**：
     - 启动前调用 `closer.Add()`。
     - 使用 `defer closer.Done()` 保证收尾后注销。
-    - 在任务循环中同时监听 `closer.Wait()` 或 `closer` 的退出信号与 `ctx.Done()`，优先响应优雅退出信号。
+    - 在任务循环中同时监听 `<-closer.Wait()` 或 `closer` 的退出信号与 `ctx.Done()`，优先响应优雅退出信号。
     - 收尾逻辑（保存状态、刷盘、通知上游等）必须在 `Done()` 之前完成。
 
 2. **B 类任务**：
